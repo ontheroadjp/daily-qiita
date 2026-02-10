@@ -1,0 +1,41 @@
+name: Qiita Daily Insight
+
+on:
+  schedule:
+    - cron: "0 21 * * *" # UTC 21:00 = JST 06:00
+  workflow_dispatch: {}
+
+concurrency:
+  group: qiita-daily-insight
+  cancel-in-progress: true
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TZ: Asia/Tokyo
+      SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+      SLACK_CHANNEL_ID: ${{ secrets.SLACK_CHANNEL_ID }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      # optional:
+      QIITA_TOKEN: ${{ secrets.QIITA_TOKEN }}
+      # tuning:
+      MAX_ITEMS: "200"
+      TOP_K_PRODUCTS: "12"
+      PICK_K_ARTICLES: "5"
+      TARGET_CHARS: "2000"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - run: npm ci
+
+      - run: npm run build
+
+      - run: npm start
+
