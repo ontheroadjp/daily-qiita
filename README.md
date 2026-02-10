@@ -1,1 +1,1 @@
-#1 daily-qiita
+# daily-qiita
